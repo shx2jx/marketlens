@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+data/raw/
+*.zip
+.DS_Store
+
+*.executed.ipynb
+.pytest_cache/
+
+*.bak
+*.executed.ipynb
+.pytest_cache/
