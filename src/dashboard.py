@@ -287,18 +287,88 @@ def filter_period(data, period):
 
 
 def controls_ui(controls, callback):
-    output = widgets.Output()
+    import io
+    import html
+    from contextlib import redirect_stdout
+
+    image = widgets.Image(
+        format="png",
+        layout=widgets.Layout(width="100%")
+    )
+
+    message = widgets.HTML()
+    busy = False
 
     def update(change=None):
-        with output:
-            clear_output(wait=True)
-            callback()
+        nonlocal busy
+
+        if busy:
+            return
+
+        busy = True
+        original_finish = globals()["finish"]
+        original_display = globals()["display"]
+        messages = []
+        stdout = io.StringIO()
+
+        def render_figure(fig):
+            fig.tight_layout()
+            buffer = io.BytesIO()
+            fig.savefig(
+                buffer,
+                format="png",
+                dpi=110,
+                bbox_inches="tight"
+            )
+            image.value = buffer.getvalue()
+            plt.close(fig)
+
+        def render_message(*objects, **kwargs):
+            for obj in objects:
+                if hasattr(obj, "data"):
+                    messages.append(str(obj.data))
+                else:
+                    messages.append(html.escape(str(obj)))
+
+        try:
+            globals()["finish"] = render_figure
+            globals()["display"] = render_message
+
+            image.value = b""
+
+            with redirect_stdout(stdout):
+                callback()
+
+            if stdout.getvalue().strip():
+                messages.append(
+                    html.escape(stdout.getvalue()).replace(
+                        chr(10), "<br>"
+                    )
+                )
+
+            message.value = "<br>".join(messages)
+
+        except Exception as e:
+            message.value = (
+                "<b>Error:</b> " + html.escape(str(e))
+            )
+            raise
+
+        finally:
+            globals()["finish"] = original_finish
+            globals()["display"] = original_display
+            busy = False
 
     for control in controls:
         control.observe(update, names="value")
 
-    display(widgets.VBox(list(controls) + [output]))
     update()
+
+    display(widgets.VBox(
+        list(controls) + [image, message]
+    ))
+
+
 
 
 def static_performance():
