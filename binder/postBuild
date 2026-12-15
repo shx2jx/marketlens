@@ -1,0 +1,4 @@
+#!/bin/bash
+set -e
+mkdir -p "$HOME/.jupyter"
+cp .jupyter/voila.json "$HOME/.jupyter/voila.json"
