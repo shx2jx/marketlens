@@ -255,14 +255,14 @@ def hero():
     </div>
 
     <div class="ml-nav">
-        <a href="#overview">Overview</a>
-        <a href="#findings">Key findings</a>
-        <a href="#performance">Performance</a>
-        <a href="#risk">Risk analysis</a>
-        <a href="#tradeoff">Risk and return</a>
-        <a href="#rotation">Annual returns</a>
-        <a href="#correlation">Correlations</a>
-        <a href="#methodology">Methodology</a>
+        
+        
+        
+        
+        
+        
+        
+        
     </div>
     """))
 
